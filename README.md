@@ -1,28 +1,28 @@
 # 插件残留清理 · dsh-plugin-residue
 
-清理 **DSH（DeepSeek Harness）里卸载插件后留下的残留**。卸载只做「取消勾选 + `pnpm remove` + 重新加载」，插件的数据目录、写进配置的记录、依赖目录、命令捷径和安装日志都会留在原地。这个插件把它们找出来，并且**每删一样东西都先进回收站**。
+清理 **DSH（DeepSeek Harness）** 里卸载插件后留下的残留。卸载只做「取消勾选 + `pnpm remove` + 重新加载」，插件的数据目录、写进配置的记录、依赖目录、命令捷径和安装日志都留在原地。这个插件把它们找出来，并且**每删一样东西都先进回收站**。
 
-- 页面：设置 → 「插件残留」（独立一页，带图标），也在 设置 → 插件 里有一个同名标签页
-- 工具：`plugin_residue`（`scan` / `clean` / `restore` / `empty_trash`），可以让我直接帮你扫和清
-- 零运行时依赖，只读扫描，删除可整体撤销
+- 页面：设置 →「插件残留」（独立一页，带图标）；设置 → 插件 里也有一个同名标签页
+- 工具：`plugin_residue`（`scan` / `clean` / `restore` / `empty_trash`），也可以让 agent 直接帮你扫和清
+- 零运行时依赖，扫描只读，删除可整体撤销
 
 ## 安装
 
-仓库版（推荐）：
+在插件管理器里装：`install_bundle` 的 `target` 填
 
 ```
-plugin_manager  action=install_bundle  target=github:Nianoay/dsh-plugin-residue
+github:Nianoay/dsh-plugin-residue
 ```
 
-或者：设置 → 插件 → 添加插件 → 粘贴 `github:Nianoay/dsh-plugin-residue`。
+或者在 设置 → 插件 → 添加插件 里粘贴同一个地址。
 
-本地目录版：`install_bundle` 的 `target` 传包目录绝对路径即可（会用 junction 链接，改完代码刷新页面就生效）。
+本地目录版：`target` 传包的绝对路径即可（会以 junction 链接，改完代码刷新页面就生效）。
 
-安装后在设置里打开「插件残留」，第一次扫描会列出当前所有残留。
+装完在设置里打开「插件残留」，第一次扫描会列出当前所有残留。
 
 ## 能清理什么
 
-九类可清理，一类只报告：
+九类可清理，另有三种只报告不动手（补丁 `insert` 找不到模块、依赖声明了却没有目录、目录里读不到 `package.json`）。
 
 | 类别 | 例子 | 判断依据 | 处理方式 |
 | --- | --- | --- | --- |

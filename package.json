@@ -1,6 +1,6 @@
 {
   "name": "dsh-plugin-residue",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "private": false,
   "description": "清理已卸载的 DSH 插件留下的残留：数据目录、市场记录、补丁行、启动配置、pnpm 豁免、孤儿依赖与命令捷径、安装日志。",
   "type": "module",

@@ -46,7 +46,7 @@ write(join(profile, '.dsh-market', 'state.json'), JSON.stringify({
 }))
 write(join(profile, 'package.json'), JSON.stringify({
   name: 'dsh-profile-desktop',
-  dependencies: { live: '1.0.0' },
+  dependencies: { live: '1.0.0', 'missing-plugin': '2.0.0' },
   dsh: { profile: { bundles: ['live', 'gone-bundle'] } },
 }))
 write(join(profile, 'cordis.patch.yml'), [
@@ -87,6 +87,7 @@ write(join(profile, 'node_modules', '.bin', 'gone.CMD'), '@SETLOCAL\n"%~dp0\\nod
 write(join(profile, 'node_modules', '.bin', 'gone.ps1'), '& "node$exe"  "$basedir/../gone-plugin/bin/gone.js" $args\n')
 write(join(profile, 'node_modules', '.bin', 'gone'), '#!/bin/sh\nexec node "$basedir/../gone-plugin/bin/gone.js"\n')
 write(join(profile, 'node_modules', '.bin', 'live.CMD'), '"%~dp0\\node.exe"  "%~dp0\\..\\live\\bin\\live.js" %*\n')
+write(join(profile, 'node_modules', '.bin', 'solo.ps1'), '& "node$exe"  "$basedir/../solo-plugin/bin/solo.js" $args\n')
 
 console.log(`fixture: ${root}`)
 
@@ -114,7 +115,15 @@ check('keeps live workspace entries', !ids.has('workspace:allowBuilds:live') && 
 check('finds stale bundle row', ids.has('bundle:gone-bundle'))
 check('keeps live bundle row', !ids.has('bundle:live'))
 check('finds dangling bin shim', ids.has('bin:gone'))
+check('finds ps1-only bin shim', ids.has('bin:solo'))
 check('keeps live bin shim', !ids.has('bin:live'))
+check('finds a declared but absent plugin', ids.has('nm-absent:missing-plugin'))
+
+// Without the loader's row ids, live overrides must not be guessed as stale.
+const blind = collect({ home, profileDir: profile, liveIds: new Set() })
+const blindIds = new Set(blind.items.map(item => item.id))
+check('without live ids no patch row is reported', ![...blindIds].some(id => id.startsWith('patch:')))
+check('without live ids a warning explains why', (blind.warnings ?? []).some(text => text.includes('补丁行')))
 check('protects sessions', ![...ids].some(id => id.includes('sessions')))
 check('protects dsh-runtimes', ![...ids].some(id => id.includes('dsh-runtimes')))
 check('protects installed package', !ids.has('nm:live'))

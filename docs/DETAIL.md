@@ -20,7 +20,7 @@ DSH 没有「插件数据目录」的注册表：`dsh-home-paths` 只提供主�
 | 安装日志 | `.plugin-manager/logs/operation-*`、`github-connection-*` | 只清 24 小时前的 | 移入回收站 |
 | 缓存 / 迁移残留 | `.plugin-market/repositories`、`settings.yaml.imported` | 缓存可重下；迁移备份默认不勾 | 移入回收站 |
 
-唯一只报告不动手的是 profile 补丁里 `insert` 了找不到的模块 —— 它会让下一次启动失败，但嵌套行结构复杂，交给你改更安全。
+有三类只报告不动手：profile 补丁里 `insert` 了找不到的模块（会让下一次启动失败，但嵌套行结构复杂，交给你改更安全）、依赖声明了却没有目录、目录里读不到 `package.json`（后两种是安装不完整的信号，正确做法是重装而不是删目录）。
 
 ## 安全模型
 

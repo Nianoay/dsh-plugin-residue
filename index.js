@@ -492,7 +492,11 @@ function residueTool(scan, clean) {
         if (ids.length === 0) {
           return { ok: false, error: '没有要清理的项目：请传 ids，或用 autoSafe: true 选择报告里标记为安全的项目。' }
         }
-        return clean(ids, args?.confirm === true)
+        try {
+          return clean(ids, args?.confirm === true)
+        } catch (error) {
+          return { ok: false, error: messageOf(error) }
+        }
       }
       if (action === 'restore') {
         const trashId = typeof args?.trashId === 'string' ? args.trashId : ''

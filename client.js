@@ -415,12 +415,12 @@ window.__ModuleLoader__.load({
         const needle = query.trim().toLowerCase()
         return items.filter((item) => {
           if (safeOnly && !item.autoSafe) return false
-          if (groupFilter !== '' && (item.group ?? '其他') !== groupFilter) return false
+          if (groupFilter !== '' && keyOf(item) !== groupFilter) return false
           if (needle === '') return true
-          const haystack = `${item.label} ${item.owner ?? ''} ${item.target ?? ''} ${item.evidence} ${item.category}`.toLowerCase()
+          const haystack = `${item.label} ${item.owner ?? ''} ${(item.target ?? '')} ${item.evidence} ${item.category}`.toLowerCase()
           return haystack.includes(needle)
         })
-      }, [items, query, groupFilter, safeOnly])
+      }, [items, query, groupFilter, safeOnly, keyOf])
 
       const filteredGroups = React.useMemo(() => {
         const map = new Map()
@@ -477,7 +477,7 @@ window.__ModuleLoader__.load({
           const skipped = results.filter(result => result.status === 'skipped')
           setNotice({
             kind: failed.length > 0 ? 'warn' : 'ok',
-            text: `已清理 ${cleaned} 项${failed.length > 0 ? `，${failed.length} 项没能移动（可能被占用）` : ''}${skipped.length > 0 ? `，${skipped.length} 项跳过` : ''}。回收站：${body.trashId ?? '-'}`,
+            text: `已清理 ${cleaned} 项${failed.length > 0 ? `，${failed.length} 项没能移动（可能被占用）` : ''}${skipped.length > 0 ? `，${skipped.length} 项跳过` : ''}${Number(body.pruned) > 0 ? `；回收站已自动回收 ${body.pruned} 次更早的记录` : ''}。回收站：${body.trashId ?? '-'}`,
             trashId: body.trashId ?? null,
           })
           if (body.ok !== true && body.error) setError(body.error)
@@ -547,7 +547,8 @@ window.__ModuleLoader__.load({
           anchor.href = url
           anchor.download = `dsh-residue-${new Date().toISOString().slice(0, 10)}.json`
           anchor.click()
-          URL.revokeObjectURL(url)
+          // Give the click a tick to start the download before the blob is released.
+          setTimeout(() => URL.revokeObjectURL(url), 1000)
           setNotice({ kind: 'ok', text: '报告已下载。' })
         } catch {
           setError('浏览器不允许下载，请改用「复制报告」。')
@@ -681,6 +682,11 @@ window.__ModuleLoader__.load({
             h('span', { style: { color: TOKEN.warn } }, `部分扫描没做完：${(report.warnings ?? []).join('；')}`))
           : null,
 
+        (report?.notes ?? []).length > 0
+          ? h('div', { style: styles.notice },
+            h('span', { style: styles.evidence }, `说明：${(report.notes ?? []).join('；')}`))
+          : null,
+
         h('div', { role: 'status', 'aria-live': 'polite' },
           notice !== null
             ? h('div', { style: styles.notice },
@@ -736,15 +742,17 @@ window.__ModuleLoader__.load({
             ),
             trash.slice(0, 6).map(bundle => h('div', { key: bundle.id, style: styles.trashRow },
               h('span', { style: { ...styles.mono, wordBreak: 'break-all', fontSize: '12px' } },
-                `${bundle.createdAt || bundle.id} · ${bundle.entries} 项 · ${formatBytes(bundle.bytes)}`,
+                `${bundle.createdAt || bundle.id} · ${Number(bundle.entries) || 0} 项 · ${formatBytes(bundle.bytes)}`,
                 bundle.reason ? h('span', { style: { ...styles.evidence, marginLeft: '8px' } }, bundle.reason) : null,
               ),
-              h('button', {
-                type: 'button',
-                style: { ...styles.button, ...(busy === 'restore' ? styles.disabled : {}) },
-                onClick: () => { void restoreRun(bundle.id) },
-                disabled: busy === 'restore',
-              }, '恢复'),
+              (Number(bundle.entries) || 0) === 0
+                ? h('span', { style: styles.evidence }, '已全部恢复')
+                : h('button', {
+                  type: 'button',
+                  style: { ...styles.button, ...(busy === 'restore' ? styles.disabled : {}) },
+                  onClick: () => { void restoreRun(bundle.id) },
+                  disabled: busy === 'restore',
+                }, '恢复'),
             )),
             h('div', { style: { ...styles.trashRow, background: 'transparent', borderStyle: 'dashed' } },
               h('span', { style: styles.evidence },
