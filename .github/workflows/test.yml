@@ -1,0 +1,26 @@
+name: test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ['22', '24']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Client bundle parses
+        run: node test/check-client.mjs
+      - name: Scan, clean and restore against a fake home
+        run: node test/selftest.mjs
+      - name: Routes, agent tool and reload ownership
+        run: node test/host-test.mjs
