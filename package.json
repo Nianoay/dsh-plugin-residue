@@ -7,7 +7,15 @@
   "main": "index.js",
   "icon": "./icon.svg",
   "license": "MIT",
-  "author": "dsh-plugin-residue contributors",
+  "author": "Nianoay",
+  "homepage": "https://github.com/Nianoay/dsh-plugin-residue#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Nianoay/dsh-plugin-residue.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Nianoay/dsh-plugin-residue/issues"
+  },
   "keywords": [
     "dsh",
     "deepseek-harness",

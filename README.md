@@ -11,10 +11,10 @@
 仓库版（推荐）：
 
 ```
-plugin_manager  action=install_bundle  target=github:OWNER/dsh-plugin-residue
+plugin_manager  action=install_bundle  target=github:Nianoay/dsh-plugin-residue
 ```
 
-或者：设置 → 插件 → 添加插件 → 粘贴 `github:OWNER/dsh-plugin-residue`。
+或者：设置 → 插件 → 添加插件 → 粘贴 `github:Nianoay/dsh-plugin-residue`。
 
 本地目录版：`install_bundle` 的 `target` 传包目录绝对路径即可（会用 junction 链接，改完代码刷新页面就生效）。
 
