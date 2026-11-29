@@ -1,0 +1,58 @@
+{
+  "name": "dsh-plugin-residue",
+  "version": "1.2.0",
+  "private": false,
+  "description": "清理已卸载的 DSH 插件留下的残留：数据目录、市场记录、补丁行、启动配置、pnpm 豁免、孤儿依赖与命令捷径、安装日志。",
+  "type": "module",
+  "main": "index.js",
+  "icon": "./icon.svg",
+  "license": "MIT",
+  "author": "dsh-plugin-residue contributors",
+  "keywords": [
+    "dsh",
+    "deepseek-harness",
+    "dsh-plugin",
+    "cleanup",
+    "residue",
+    "uninstall",
+    "plugin-manager"
+  ],
+  "scripts": {
+    "test": "node test/selftest.mjs && node test/host-test.mjs",
+    "test:scan": "node test/probe.mjs",
+    "test:patch": "node test/patch-check.mjs",
+    "test:client": "node test/check-client.mjs"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "lib",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "docs",
+    "icon.svg",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-settings"
+      ]
+    }
+  }
+}

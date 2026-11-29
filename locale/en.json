@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Plugin residue cleaner",
+    "description": "Finds and removes what uninstalled plugins leave behind: data directories under the DSH home, stale market records, dead patch rows and bundle rows, pnpm exemptions, orphaned dependencies and command shims, and old plugin-manager logs. Every deletion goes to a trash folder first.",
+    "detail": "docs/DETAIL.md"
+  }
+}
