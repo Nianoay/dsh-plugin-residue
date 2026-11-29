@@ -20,14 +20,15 @@ plugin_manager  action=install_bundle  target=<本仓库绝对路径>
 不需要 DSH：
 
 ```bash
-node test/selftest.mjs    # 扫描 → 清理 → 恢复，51 项断言
-node test/host-test.mjs   # 路由、同源拒绝、agent 工具、SSE、热重载，33 项断言
+node test/package-check.mjs # 清单、补丁行、exports、locale 详情页彼此一致，21 项断言
+node test/selftest.mjs    # 扫描 → 清理 → 恢复，57 项断言
+node test/host-test.mjs   # 路由、同源拒绝、agent 工具、SSE、热重载，34 项断言
 node test/check-client.mjs
 node test/patch-check.mjs # 有真实 profile 才有意义，否则跳过
 node test/probe.mjs       # 对真机做只读扫描，只用来观察
 ```
 
-CI 在 Windows × Node 22/24 上跑前三个。**新增采集器必须同时加断言**，并且要覆盖「不该被报告」的反例（已安装插件的数据目录、保护名单里的目录）。
+CI 在 Windows × Node 22/24 上跑前四个。**新增采集器必须同时加断言**，并且要覆盖「不该被报告」的反例（已安装插件的数据目录、保护名单里的目录）。
 
 ## 代码约定
 
@@ -36,6 +37,18 @@ CI 在 Windows × Node 22/24 上跑前三个。**新增采集器必须同时加�
 - 删除一律走 `lib/trash.js`；改文件前先把原文件复制进同一个 bundle。
 - 归属不确定就标 `risk: 'high'` 且 `autoSafe: false`，宁可不选，不可猜。
 - 文案用中文；英文只出现在 `README.en.md`、`locale/en.json` 和代码注释里。
+
+## 发布
+
+1. 改 `package.json` 的 `version`（语义化版本），在 `CHANGELOG.md` 顶部加一节，写清「用户会看到什么变化」。
+2. 本地跑全套：`node test/package-check.mjs`、`node test/selftest.mjs`、`node test/host-test.mjs`。
+3. 提交 `chore(release): vX.Y.Z`，然后打标签并推送：
+   ```bash
+   git tag -a vX.Y.Z -m "vX.Y.Z"
+   git push origin main --tags
+   ```
+4. 在 GitHub 用该标签建 Release，正文取 CHANGELOG 对应小节。CI 会在这之前先跑一遍。
+5. 市场条目（`awesome-dsh-plugin`）只在名字、分类或描述变化时才需要跟着改；版本号不用同步。
 
 ## 提交 PR
 

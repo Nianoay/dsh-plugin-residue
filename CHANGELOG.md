@@ -2,6 +2,15 @@
 
 遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [1.5.1] - 2026-11-29
+
+### 新增
+
+- `test/package-check.mjs`：21 项打包检查（清单、bundle 补丁行、exports、图标、两份 locale 详情页、`files` 覆盖、`engines` 缺省、仓库地址），已接入 CI。
+- 贡献指南补上发布流程（版本、CHANGELOG、标签、Release、市场条目何时跟着改）。
+
+无运行时代码改动。
+
 ## [1.5.0] - 2026-11-29
 
 ### 新增
