@@ -85,7 +85,6 @@ window.__ModuleLoader__.load({
         color: TOKEN.text,
         padding: '5px 9px',
         fontSize: '12px',
-        outline: 'none',
       },
       button: {
         appearance: 'none',
@@ -358,9 +357,11 @@ window.__ModuleLoader__.load({
 
     /**
      * The residue page: own settings section and Plugins tab share this component.
+     * @param props `hideTitle` drops the heading where the shell already shows it.
      * @returns React element.
      */
-    function Panel() {
+    function Panel(props) {
+      const hideTitle = props?.hideTitle === true
       const [report, setReport] = React.useState(null)
       const [trash, setTrash] = React.useState([])
       const [selected, setSelected] = React.useState(() => new Set())
@@ -557,8 +558,8 @@ window.__ModuleLoader__.load({
 
       return h('div', { style: styles.root },
         h('div', { style: styles.header },
-          h('div', { style: styles.titleRow },
-            h('h2', { style: styles.title }, '插件残留'),
+          h('div', { style: { ...styles.titleRow, justifyContent: hideTitle ? 'flex-end' : 'space-between' } },
+            hideTitle ? null : h('h2', { style: styles.title }, '插件残留'),
             h('div', { style: { display: 'flex', gap: '6px' } },
               h('button', {
                 type: 'button',
@@ -819,12 +820,14 @@ window.__ModuleLoader__.load({
         // Two doors to the same page: its own row in the settings navigation, which is
         // where someone looking for "cleanup" goes, and a tab inside Plugins, which is
         // where someone managing plugins goes.
+        // The settings shell already shows the section name, so the page drops its own
+        // heading there and keeps it in the Plugins tab, where no header exists.
         ctx.slots.inject('settings.section', () => ctx.slots.register({
           name: 'settings.section',
           id: 'plugin-residue',
           order: 75,
           label: () => '插件残留',
-        }, Panel))
+        }, () => h(Panel, { hideTitle: true })))
 
         ctx.slots.inject('settings.section.icon', () => ctx.slots.register({
           name: 'settings.section.icon',
