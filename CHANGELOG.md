@@ -2,6 +2,18 @@
 
 遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [1.4.0] - 2026-11-29
+
+### 新增
+
+- `keepTrash`、`maxItems` 可通过 profile 补丁行的 `config` 调整（默认 20 / 300，超出范围夹到合法区间）。插件不声明 Config schema —— 那需要 profile 里解析不到的 schema 库 —— 所以参数是防御式解析而不是校验。
+- 页面显示「插件操作进行中」并禁用清理按钮：订阅 `plugin-manager/operation` 与 `plugin-manager/install-state`，操作结束后自动重扫。
+
+### 改进
+
+- 概览三块数字改为自适应宽度（`auto-fit`），窄窗口不再挤成一团。
+- English 详情页（`docs/DETAIL.en.md`），`locale/en.json` 指向它。
+
 ## [1.3.0] - 2026-11-29
 
 ### 新增

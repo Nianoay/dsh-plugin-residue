@@ -239,13 +239,40 @@ function sameOrigin(req) {
   }
 }
 
+/** Defaults a deployment can override in the bundle row's `config`. */
+const DEFAULT_KEEP_TRASH = 20
+const DEFAULT_MAX_ITEMS = 300
+
+/**
+ * Read the deployment's overrides from the row config.
+ *
+ * The plugin declares no Config schema on purpose — that would need a schema
+ * library a profile-installed plugin cannot resolve — so the values are parsed
+ * defensively and clamped instead of validated.
+ * @param config Row config from the profile patch, if any.
+ * @returns Bounded numbers the cleaner uses.
+ */
+function readSettings(config) {
+  const pick = (value, fallback, min, max) => {
+    const number = Number(value)
+    if (!Number.isFinite(number)) return fallback
+    return Math.min(Math.max(Math.trunc(number), min), max)
+  }
+  return {
+    keepTrash: pick(config?.keepTrash, DEFAULT_KEEP_TRASH, 1, 200),
+    maxItems: pick(config?.maxItems, DEFAULT_MAX_ITEMS, 1, 1000),
+  }
+}
+
 /**
  * Register the plugin on the host.
  * @param ctx Plugin context.
+ * @param config Row config: `keepTrash` and `maxItems` overrides.
  */
-export function apply(ctx) {
+export function apply(ctx, config) {
   const home = resolveHome()
   const profileDir = resolveProfileDir(home)
+  const settings = readSettings(config)
   const disposers = []
 
   const scan = () => collect({ home, profileDir, liveIds: liveRowIds(ctx) })
@@ -279,7 +306,15 @@ export function apply(ctx) {
       }
     }
     const report = safeScan()
-    const result = applySelection({ home, profileDir, items: report.items, ids, confirm })
+    const result = applySelection({
+      home,
+      profileDir,
+      items: report.items,
+      ids,
+      confirm,
+      maxItems: settings.maxItems,
+      keep: settings.keepTrash,
+    })
     return { ...result, remaining: result.ok === false ? undefined : safeScan().summary }
   }
 
@@ -426,9 +461,11 @@ export function apply(ctx) {
    * @param change Payload the plugin manager emitted.
    */
   const announce = (change) => {
+    const busy = pluginOperationRunning(profileDir)
     const line = `event: change\ndata: ${JSON.stringify({
       at: Date.now(),
       kind: typeof change === 'object' && change !== null ? change.kind ?? change.type ?? null : null,
+      busy,
     })}\n\n`
     for (const client of [...STREAMS]) {
       try {
@@ -440,10 +477,14 @@ export function apply(ctx) {
     }
   }
   if (typeof ctx.on === 'function') {
-    try {
-      disposers.push(ctx.on('plugin-manager/changed', announce))
-    } catch {
-      /* a host without the event keeps the manual rescan button */
+    // `changed` announces the result, `operation` and `install-state` let the page
+    // show "an install is running" while it happens.
+    for (const event of ['plugin-manager/changed', 'plugin-manager/operation', 'plugin-manager/install-state']) {
+      try {
+        disposers.push(ctx.on(event, announce))
+      } catch {
+        /* a host that does not provide this event keeps the manual rescan button */
+      }
     }
   }
   const tools = ctx.get('tools')

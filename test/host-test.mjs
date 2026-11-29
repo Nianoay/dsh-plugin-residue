@@ -177,6 +177,8 @@ check('stream answers text/event-stream', sseRes.statusCode === 200 && String(ss
 check('stream greets the page', sseRes.chunks.some(chunk => chunk.includes('event: hello')))
 listeners.get('plugin-manager/changed')?.({ kind: 'install' })
 check('stream forwards a plugin change', sseRes.chunks.some(chunk => chunk.includes('event: change')))
+const changeFrame = sseRes.chunks.filter(chunk => chunk.includes('event: change')).pop() ?? ''
+check('stream reports whether an operation is running', changeFrame.includes('"busy":'), changeFrame)
 
 // Cordis re-runs `apply` on a fresh context when a service it injects is re-provided.
 // That must not collide with the routes and the tool this process already owns.

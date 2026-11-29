@@ -22,6 +22,17 @@ github:Nianoay/dsh-plugin-residue
 
 装完在设置里打开「插件残留」，第一次扫描会列出当前所有残留。
 
+### 可调参数
+
+在 profile 补丁里给这一行加 `config` 就能改行为（超出范围会被夹到合法区间，不会报错）：
+
+```yaml
+- id: plugin-residue
+  config:
+    keepTrash: 20   # 回收站保留最近几次清理，1–200，默认 20
+    maxItems: 300   # 单次清理上限，1–1000，默认 300
+```
+
 ## 能清理什么
 
 九类可清理，另有三种只报告不动手（补丁 `insert` 找不到模块、依赖声明了却没有目录、目录里读不到 `package.json`）。

@@ -51,7 +51,7 @@ window.__ModuleLoader__.load({
       titleRow: { display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: '12px' },
       title: { fontSize: '15px', fontWeight: 600, margin: 0 },
       subtitle: { color: TOKEN.muted, fontSize: '12px', margin: 0 },
-      stats: { display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '8px' },
+      stats: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '8px' },
       stat: {
         border: `1px solid ${TOKEN.border}`,
         borderRadius: '10px',
@@ -371,6 +371,7 @@ window.__ModuleLoader__.load({
       const [notice, setNotice] = React.useState(null)
       const [confirming, setConfirming] = React.useState(false)
       const [emptying, setEmptying] = React.useState(false)
+      const [hostBusy, setHostBusy] = React.useState(false)
       const [query, setQuery] = React.useState('')
       const [groupFilter, setGroupFilter] = React.useState('')
       const [groupMode, setGroupMode] = React.useState('category')
@@ -402,7 +403,19 @@ window.__ModuleLoader__.load({
       React.useEffect(() => {
         if (typeof EventSource !== 'function') return undefined
         const source = new EventSource(`${API}/stream`)
-        const onChange = () => {
+        const onChange = (event) => {
+          let payload = {}
+          try {
+            payload = JSON.parse(event.data)
+          } catch {
+            /* a frame we cannot read still means "something happened" */
+          }
+          const busy = payload.busy === true
+          setHostBusy(busy)
+          if (busy) {
+            setNotice({ kind: 'warn', text: '插件管理器正在安装或卸载插件，结束后会自动重扫。' })
+            return
+          }
           setNotice({ kind: 'ok', text: '检测到插件变动，已重新扫描。' })
           void load()
         }
@@ -456,6 +469,7 @@ window.__ModuleLoader__.load({
       const selectedBytes = items
         .filter(item => selected.has(item.id))
         .reduce((sum, item) => sum + (Number(item.bytes) || 0), 0)
+      const cleanBlocked = selected.size === 0 || hostBusy
       const summary = report?.summary
 
       const toggle = (id) => {
@@ -628,6 +642,9 @@ window.__ModuleLoader__.load({
               onClick: () => setSafeOnly(value => !value),
               'aria-pressed': safeOnly,
             }, '只看可安全清理'),
+            hostBusy
+              ? h('span', { style: { ...styles.chip, color: TOKEN.warn, borderColor: TOKEN.warn } }, '插件操作进行中')
+              : null,
             h('button', {
               type: 'button',
               style: { ...styles.button, ...(safeItems.length === 0 ? styles.disabled : {}) },
@@ -644,17 +661,18 @@ window.__ModuleLoader__.load({
               ? h(React.Fragment, null,
                 h('button', {
                   type: 'button',
-                  style: { ...styles.danger, ...(busy === 'clean' ? styles.disabled : {}) },
+                  style: { ...styles.danger, ...(busy === 'clean' || hostBusy ? styles.disabled : {}) },
                   onClick: () => { void clean() },
-                  disabled: busy === 'clean',
+                  disabled: busy === 'clean' || hostBusy,
                 }, busy === 'clean' ? '清理中…' : `确定清理 ${selected.size} 项`),
                 h('button', { type: 'button', style: styles.button, onClick: () => setConfirming(false) }, '取消'),
               )
               : h('button', {
                 type: 'button',
-                style: { ...styles.primary, ...(selected.size === 0 ? styles.disabled : {}) },
+                style: { ...styles.primary, ...(cleanBlocked ? styles.disabled : {}) },
                 onClick: () => setConfirming(true),
-                disabled: selected.size === 0,
+                disabled: cleanBlocked,
+                title: hostBusy ? '插件操作进行中，等它结束' : '',
               }, `清理所选${selected.size > 0 ? ` (${selected.size} · ${formatBytes(selectedBytes)})` : ''}`),
           ),
           groups.size > 0

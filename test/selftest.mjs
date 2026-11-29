@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { collect } from '../lib/scan.js'
 import { applySelection } from '../lib/clean.js'
-import { listTrash, restore, emptyTrash } from '../lib/trash.js'
+import { listTrash, restore, emptyTrash, stash } from '../lib/trash.js'
 
 const root = join(tmpdir(), `residue-selftest-${Date.now()}`)
 const home = join(root, 'home')
@@ -160,6 +160,18 @@ check('workspace restored', readFileSync(join(profile, 'pnpm-workspace.yaml'), '
 check('bin shim restored', existsSync(join(profile, 'node_modules', '.bin', 'gone.CMD')))
 check('bundle row restored', readFileSync(join(profile, 'package.json'), 'utf8').includes('gone-bundle'))
 check('empty trash', emptyTrash(home, null) === 1)
+
+// ---- deployment limits ----------------------------------------------------
+const capped = applySelection({
+  home, profileDir: profile, items: report.items, ids: chosen.slice(0, 2), confirm: true, maxItems: 1,
+})
+check('respects a stricter item cap', capped.ok === false && /最多清理 1 项/.test(capped.error ?? ''), capped.error)
+
+write(join(home, 'trash-a.txt'), 'a')
+write(join(home, 'trash-b.txt'), 'b')
+stash(home, { entries: [{ original: join(home, 'trash-a.txt'), label: 'a', mode: 'move' }], reason: 'keep test', keep: 1 })
+stash(home, { entries: [{ original: join(home, 'trash-b.txt'), label: 'b', mode: 'move' }], reason: 'keep test', keep: 1 })
+check('keeps only the newest bundle', listTrash(home).length === 1, String(listTrash(home).length))
 
 if (!process.env.KEEP_FIXTURE) rmSync(root, { recursive: true, force: true })
 console.log(failures.length === 0 ? '\nALL PASS' : `\n${failures.length} FAILED: ${failures.join(', ')}`)

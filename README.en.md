@@ -18,6 +18,17 @@ github:Nianoay/dsh-plugin-residue
 
 or paste the same address into Settings → Plugins → Add plugin. A local directory works too: point `target` at the package path and it is linked, so edits apply after a page refresh.
 
+### Tuning
+
+Add `config` to the plugin's row in the profile patch (out-of-range values are clamped, never rejected):
+
+```yaml
+- id: plugin-residue
+  config:
+    keepTrash: 20   # trash runs to keep, 1-200, default 20
+    maxItems: 300   # items one run may change, 1-1000, default 300
+```
+
 ## What it cleans
 
 Nine categories are actionable; three are reported only.
