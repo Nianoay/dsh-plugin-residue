@@ -34,6 +34,18 @@ const BASE = '/dsh-residue/api'
 const MAX_BODY = 512 * 1024
 
 /**
+ * Open `text/event-stream` responses.
+ *
+ * The plugin manager announces every completed operation on
+ * `plugin-manager/changed`; forwarding that to the page lets the panel rescan by
+ * itself instead of asking the user to press a button after an uninstall.
+ */
+const STREAMS = new Set()
+
+/** Most concurrent streams one host should hold open for one page. */
+const MAX_STREAMS = 8
+
+/**
  * Routes and tools this process already owns.
  *
  * Two failure modes need this. Cordis re-runs `apply` on a fresh context when a
@@ -346,6 +358,46 @@ export function apply(ctx) {
 
     disposers.push(register({
       kind: 'exact',
+      path: `${BASE}/stream`,
+      handler: (req, res) => {
+        if (req.method !== 'GET') {
+          res.writeHead(405, { allow: 'GET' })
+          res.end()
+          return
+        }
+        if (STREAMS.size >= MAX_STREAMS) {
+          sendJson(res, 503, { ok: false, error: 'too many open streams' })
+          return
+        }
+        res.writeHead(200, {
+          'content-type': 'text/event-stream; charset=utf-8',
+          'cache-control': 'no-store',
+          connection: 'keep-alive',
+          'x-accel-buffering': 'no',
+        })
+        res.write('event: hello\ndata: {"ok":true}\n\n')
+        const client = {
+          res,
+          ping: setInterval(() => {
+            try {
+              res.write(': ping\n\n')
+            } catch {
+              /* the peer went away; 'close' cleans the rest up */
+            }
+          }, 25_000),
+        }
+        STREAMS.add(client)
+        const close = () => {
+          clearInterval(client.ping)
+          STREAMS.delete(client)
+        }
+        req.on('close', close)
+        res.on('close', close)
+      },
+    }))
+
+    disposers.push(register({
+      kind: 'exact',
       path: `${BASE}/trash/empty`,
       handler: async (req, res) => {
         if (req.method !== 'POST') {
@@ -369,6 +421,31 @@ export function apply(ctx) {
     }))
   }
 
+  /**
+   * Tell every open page that the plugin set changed.
+   * @param change Payload the plugin manager emitted.
+   */
+  const announce = (change) => {
+    const line = `event: change\ndata: ${JSON.stringify({
+      at: Date.now(),
+      kind: typeof change === 'object' && change !== null ? change.kind ?? change.type ?? null : null,
+    })}\n\n`
+    for (const client of [...STREAMS]) {
+      try {
+        client.res.write(line)
+      } catch {
+        clearInterval(client.ping)
+        STREAMS.delete(client)
+      }
+    }
+  }
+  if (typeof ctx.on === 'function') {
+    try {
+      disposers.push(ctx.on('plugin-manager/changed', announce))
+    } catch {
+      /* a host without the event keeps the manual rescan button */
+    }
+  }
   const tools = ctx.get('tools')
   if (tools !== undefined && typeof tools.register === 'function') {
     try {
@@ -379,6 +456,17 @@ export function apply(ctx) {
   }
 
   return () => {
+    // Close any page still holding a stream open, so unloading cannot leave
+    // timers pinging a dead listener.
+    for (const client of [...STREAMS]) {
+      clearInterval(client.ping)
+      STREAMS.delete(client)
+      try {
+        client.res.end()
+      } catch {
+        /* the peer already closed */
+      }
+    }
     for (const dispose of disposers.reverse()) {
       try {
         dispose()

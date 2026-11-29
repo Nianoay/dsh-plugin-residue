@@ -41,7 +41,12 @@ const { apply } = await import('../index.js')
 const routes = new Map()
 const captured = {}
 const activeTools = new Set()
+const listeners = new Map()
 const ctx = {
+  on(event, handler) {
+    listeners.set(event, handler)
+    return () => listeners.delete(event)
+  },
   get(name) {
     if (name === 'webServer') {
       return {
@@ -71,7 +76,7 @@ const dispose = apply(ctx)
 
 check('registers the agent tool', captured.tools?.length === 1 && captured.tools[0].name === 'plugin_residue')
 check('declares output render', typeof captured.tools?.[0]?.output?.render === 'function')
-check('registers four routes', routes.size === 4, [...routes.keys()].join(','))
+check('registers five routes', routes.size === 5, [...routes.keys()].join(', '))
 
 const makeRes = () => ({ statusCode: 0, body: '', writeHead(code) { this.statusCode = code }, end(text) { this.body = text ?? '' } })
 const makeReq = (method, body, headers = { host: '127.0.0.1:39721' }) => {
@@ -151,6 +156,28 @@ check('tool clean with autoSafe works', cleanResult.ok === true, JSON.stringify(
 const badAction = await tool.execute({ action: 'nope' }, {})
 check('tool rejects an unknown action', badAction.ok === false)
 
+// The stream carries plugin-manager changes to an open page.
+const sseRes = {
+  statusCode: 0,
+  headers: {},
+  chunks: [],
+  writeHead(code, headers) {
+    this.statusCode = code
+    this.headers = headers
+  },
+  write(chunk) {
+    this.chunks.push(String(chunk))
+    return true
+  },
+  end() {},
+  on() {},
+}
+await routes.get('/dsh-residue/api/stream')({ method: 'GET', headers: { host: '127.0.0.1:39721' }, on() {} }, sseRes)
+check('stream answers text/event-stream', sseRes.statusCode === 200 && String(sseRes.headers['content-type']).includes('text/event-stream'))
+check('stream greets the page', sseRes.chunks.some(chunk => chunk.includes('event: hello')))
+listeners.get('plugin-manager/changed')?.({ kind: 'install' })
+check('stream forwards a plugin change', sseRes.chunks.some(chunk => chunk.includes('event: change')))
+
 // Cordis re-runs `apply` on a fresh context when a service it injects is re-provided.
 // That must not collide with the routes and the tool this process already owns.
 const second = apply(ctx)
@@ -160,7 +187,7 @@ await routes.get('/dsh-residue/api/scan')(makeReq('GET'), res)
 check('re-activation still serves the route', res.statusCode === 200 && JSON.parse(res.body).ok === true)
 
 dispose()
-check('first dispose keeps what the second activation owns', routes.size === 4, `routes=${routes.size} tools=${activeTools.size}`)
+check('first dispose keeps what the second activation owns', routes.size === 5, `routes=${routes.size} tools=${activeTools.size}`)
 second()
 check('second dispose unregisters routes', routes.size === 0)
 check('second dispose unregisters the tool', activeTools.size === 0)

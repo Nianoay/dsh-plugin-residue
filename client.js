@@ -397,6 +397,22 @@ window.__ModuleLoader__.load({
 
       React.useEffect(() => { void load() }, [load])
 
+      // The host forwards `plugin-manager/changed`, so an uninstall made in another
+      // window shows up here without anyone pressing rescan.
+      React.useEffect(() => {
+        if (typeof EventSource !== 'function') return undefined
+        const source = new EventSource(`${API}/stream`)
+        const onChange = () => {
+          setNotice({ kind: 'ok', text: '检测到插件变动，已重新扫描。' })
+          void load()
+        }
+        source.addEventListener('change', onChange)
+        return () => {
+          source.removeEventListener('change', onChange)
+          source.close()
+        }
+      }, [load])
+
       const items = report?.items ?? []
       const keyOf = React.useCallback(
         item => (groupMode === 'owner' ? (item.owner ?? '归属未知') : (item.group ?? '其他')),

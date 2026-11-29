@@ -2,6 +2,18 @@
 
 遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [1.3.0] - 2026-11-29
+
+### 新增
+
+- 页面订阅 `plugin-manager/changed`（`GET /dsh-residue/api/stream`，SSE）：在别处安装/卸载插件后，打开着的「插件残留」会自动重扫并提示，不必再点「重新扫描」。
+- 英文 README（`README.en.md`）、贡献指南（`CONTRIBUTING.md`）、issue 模板。
+- `plugin-manager/operation` 之外，卸载期间开着的页面现在能感知组成变化。
+
+### 变更
+
+- 插件卸载或热重载时关闭所有打开的流，避免定时心跳打向已经死掉的监听者。
+
 ## [1.2.2] - 2026-11-29
 
 ### 改进

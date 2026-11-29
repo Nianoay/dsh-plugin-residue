@@ -1,0 +1,49 @@
+name: Bug report
+description: 报告插件报错、误判或漏判 / Something the cleaner got wrong
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        先看一眼 [CONTRIBUTING.md](../blob/main/CONTRIBUTING.md) 里的《报告问题》。
+        Scan 报告里有本机路径，贴之前请自行脱敏。
+  - type: input
+    id: dsh
+    attributes:
+      label: DSH 版本 / DSH version
+      placeholder: 0.2.2-rc.5
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: 操作系统 / OS
+      placeholder: Windows 11 24H2
+  - type: textarea
+    id: what
+    attributes:
+      label: 发生了什么 / What happened
+      description: 期望它做什么、实际做了什么。误判请附上那一条的 label 与证据文字。
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤 / Steps
+      placeholder: |
+        1. 卸载插件 X
+        2. 打开 设置 → 插件残留 → 重新扫描
+        3. …
+  - type: textarea
+    id: report
+    attributes:
+      label: scan 报告（可选，已脱敏 / redacted）
+      description: 页面右上角「复制报告」或「导出报告」的内容。
+      render: json
+  - type: checkboxes
+    id: safe
+    attributes:
+      label: 确认 / Confirm
+      options:
+        - label: 我贴出的内容已去掉本机路径、用户名等私人信息。
+          required: true
