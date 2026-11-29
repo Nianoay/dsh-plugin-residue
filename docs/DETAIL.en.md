@@ -10,7 +10,7 @@ DSH has no registry of plugin data directories: `dsh-home-paths` only exposes th
 
 | Category | Example | Evidence | Action |
 | --- | --- | --- | --- |
-| Data directories | `$DSH_HOME/fish-soul`, `$DSH_HOME/integrations/dsh-im` | The name matches a package that is no longer installed | Trash |
+| Data directories | `$DSH_HOME/fish-soul`, `$DSH_HOME/integrations/dsh-im`, `$DSH_HOME/apps/dsh-tavern` | The name matches a package that is no longer installed | Trash |
 | Agent presets | `$DSH_HOME/.agent-presets/<name>` | No installed plugin ships `presets/<name>` | Trash |
 | Patch rows | `profile/cordis.patch.yml` rows targeting a row that no longer exists | Not in the loader's composed rows | Remove the row |
 | Bundle rows | `dsh.profile.bundles` | The bundle cannot be resolved (`@deepseek-ai/*` ships with DSH) | Remove the entry |
@@ -20,7 +20,7 @@ DSH has no registry of plugin data directories: `dsh-home-paths` only exposes th
 | Command shims | `node_modules/.bin/<command>` | The targeted package is gone | Trash |
 | Install logs | `.plugin-manager/logs/operation-*` | Older than 24 hours | Trash |
 
-Reported, never touched: an unresolved `insert:` in the profile patch (it would break the next boot, but nested rows are yours to edit), a dependency with no directory, and a dependency directory with no readable `package.json`. The last two mean an incomplete install — reinstall instead of deleting.
+Reported, never touched: an unresolved `insert:` in the profile patch (it would break the next boot, but nested rows are yours to edit), a dependency with no directory, a dependency directory with no readable `package.json`, and an orphaned settings namespace. The middle two mean an incomplete install — reinstall instead of deleting.
 
 ## Safety
 

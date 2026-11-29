@@ -10,7 +10,7 @@ DSH 没有「插件数据目录」的注册表：`dsh-home-paths` 只提供主�
 
 | 类别 | 例子 | 判断依据 | 处理 |
 | --- | --- | --- | --- |
-| 数据目录 | `$DSH_HOME/fish-soul`、`$DSH_HOME/integrations/dsh-im`、`profile/qwen-studio-updates` | 名字对得上「已卸载的包」：市场安装记录、安装日志、目录名 | 移入回收站 |
+| 数据目录 | `$DSH_HOME/fish-soul`、`$DSH_HOME/integrations/dsh-im`、`$DSH_HOME/apps/dsh-tavern`、`profile/qwen-studio-updates` | 名字对得上「已卸载的包」：市场安装记录、安装日志、目录名 | 移入回收站 |
 | 预设 | `$DSH_HOME/.agent-presets/<名字>` | 没有已安装插件自带这个 `presets/<名字>` | 移入回收站 |
 | 补丁行 | `profile/cordis.patch.yml` 里覆盖了不存在行的 `- id:` | 不在运行中 loader 的组成里，也不是任何已安装插件声明的行 | 删掉该行 |
 | 启动配置 | `package.json` 的 `dsh.profile.bundles` | 声明的 bundle 在 `node_modules` 里找不到 | 从清单删除 |
@@ -20,7 +20,7 @@ DSH 没有「插件数据目录」的注册表：`dsh-home-paths` 只提供主�
 | 安装日志 | `.plugin-manager/logs/operation-*`、`github-connection-*` | 只清 24 小时前的 | 移入回收站 |
 | 缓存 / 迁移残留 | `.plugin-market/repositories`、`settings.yaml.imported` | 缓存可重下；迁移备份默认不勾 | 移入回收站 |
 
-有三类只报告不动手：profile 补丁里 `insert` 了找不到的模块（会让下一次启动失败，但嵌套行结构复杂，交给你改更安全）、依赖声明了却没有目录、目录里读不到 `package.json`（后两种是安装不完整的信号，正确做法是重装而不是删目录）。
+有四类只报告不动手：profile 补丁里 `insert` 了找不到的模块（会让下一次启动失败，但嵌套行结构复杂，交给你改更安全）、依赖声明了却没有目录、目录里读不到 `package.json`（这两种是安装不完整的信号，正确做法是重装而不是删目录），以及 `settings.yaml` 里没人使用的设置命名空间（删设置是用户的决定）。
 
 ## 安全模型
 

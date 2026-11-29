@@ -35,11 +35,11 @@ github:Nianoay/dsh-plugin-residue
 
 ## 能清理什么
 
-九类可清理，另有三种只报告不动手（补丁 `insert` 找不到模块、依赖声明了却没有目录、目录里读不到 `package.json`）。
+十类可清理，另有四种只报告不动手（补丁 `insert` 找不到模块、依赖声明了却没有目录、目录里读不到 `package.json`、`settings.yaml` 里没人用的设置命名空间）。
 
 | 类别 | 例子 | 判断依据 | 处理方式 |
 | --- | --- | --- | --- |
-| 数据目录 | `$DSH_HOME/fish-soul`、`$DSH_HOME/integrations/dsh-im`、`profile/qwen-studio-updates` | 名字与「已卸载的包」对得上：市场安装记录、安装日志、目录名 | 移入回收站 |
+| 数据目录 | `$DSH_HOME/fish-soul`、`$DSH_HOME/integrations/dsh-im`、`$DSH_HOME/apps/dsh-tavern`、`profile/qwen-studio-updates` | 名字与「已卸载的包」对得上：市场安装记录、安装日志、目录名 | 移入回收站 |
 | 预设 | `$DSH_HOME/.agent-presets/<名字>` | 没有已安装插件自带这个 `presets/<名字>` | 移入回收站 |
 | 补丁行 | `profile/cordis.patch.yml` 里覆盖了不存在行的 `- id:` | 不在运行中 loader 的组成里，也不是任何已安装插件声明的行 | 删除该行 |
 | 启动配置 | `package.json` 的 `dsh.profile.bundles` | 声明的 bundle 在 `node_modules` 里找不到（`@deepseek-ai/*` 由安装包提供，不算） | 从清单删除该项 |
@@ -49,6 +49,7 @@ github:Nianoay/dsh-plugin-residue
 | 命令捷径 | `node_modules/.bin/<命令>` | shim 指向的包已不存在 | 移入回收站 |
 | 安装日志 | `.plugin-manager/logs/operation-*`、`github-connection-*` | 只清理 24 小时以前的；有操作正在跑时不动 | 移入回收站 |
 | 缓存 / 迁移残留 | `.plugin-market/repositories`、`settings.yaml.imported` 等 | 缓存可重新下载；迁移备份标为「需确认」，默认不勾 | 移入回收站 |
+| 设置命名空间（只报告） | `settings.yaml` 的顶层键 | 有安装记录证明某个包装过、现在已卸载，而这段设置无人使用 | 你自己删 |
 
 只报告不代劳的只有一种：profile 补丁里 `insert` 了找不到的模块 —— 这一行会让下一次启动失败，但嵌套行结构复杂，交给你改更安全。
 

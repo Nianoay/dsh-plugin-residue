@@ -31,11 +31,11 @@ Add `config` to the plugin's row in the profile patch (out-of-range values are c
 
 ## What it cleans
 
-Nine categories are actionable; three are reported only.
+Ten categories are actionable; four are reported only.
 
 | Category | Example | Evidence used | Action |
 | --- | --- | --- | --- |
-| Data directories | `$DSH_HOME/fish-soul`, `$DSH_HOME/integrations/dsh-im`, `profile/qwen-studio-updates` | The name matches a package that is no longer installed: market install records, install logs, the name itself | Trash |
+| Data directories | `$DSH_HOME/fish-soul`, `$DSH_HOME/integrations/dsh-im`, `$DSH_HOME/apps/dsh-tavern`, `profile/qwen-studio-updates` | The name matches a package that is no longer installed: market install records, install logs, the name itself | Trash |
 | Agent presets | `$DSH_HOME/.agent-presets/<name>` | No installed plugin ships `presets/<name>` | Trash |
 | Patch rows | `profile/cordis.patch.yml` rows targeting a row that no longer exists | Not in the loader's composed rows, not declared by any installed plugin | Remove the row |
 | Bundle rows | `dsh.profile.bundles` | The named bundle cannot be resolved from `node_modules` (`@deepseek-ai/*` ships with DSH) | Remove the entry |
@@ -45,8 +45,9 @@ Nine categories are actionable; three are reported only.
 | Command shims | `node_modules/.bin/<command>` | The package the shim points at is gone | Trash |
 | Install logs | `.plugin-manager/logs/operation-*`, `github-connection-*` | Older than 24 hours; skipped while an operation is running | Trash |
 | Cache / migration leftovers | `.plugin-market/repositories`, `settings.yaml.imported` | Caches re-download; migration backups are marked "confirm first" and never preselected | Trash |
+| Setting namespaces (report only) | top-level keys in `settings.yaml` | An install record proves the owning package existed and the profile no longer has it | You delete it |
 
-Reported, never touched: an unresolved `insert:` in the profile patch (it breaks the next boot, but nested rows are yours to edit), a dependency with no directory, and a dependency directory with no readable `package.json` (both mean an incomplete install — reinstall rather than delete).
+Reported, never touched: an unresolved `insert:` in the profile patch (it breaks the next boot, but nested rows are yours to edit), a dependency with no directory, a dependency directory with no readable `package.json`, and an orphaned settings namespace. The first three mean an incomplete install — reinstall rather than delete.
 
 ## Safety model
 
