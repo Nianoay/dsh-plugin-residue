@@ -2,6 +2,14 @@
 
 遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [1.6.0] - 2026-12-05
+
+### 新增
+
+- `test/client-render.mjs`：用一个最小 React 实现（无 jsdom）真的执行面板的渲染路径，18 项断言 —— 页面标题、概览数字、条目、证据、工具条、回收站、扫描说明、分组提示、独立页不重复标题、图标。这类「渲染时读到 undefined」的问题以前只有开页面才会暴露。已接入 CI。
+
+无运行时代码改动。
+
 ## [1.5.1] - 2026-11-29
 
 ### 新增

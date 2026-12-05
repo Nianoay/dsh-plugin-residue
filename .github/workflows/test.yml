@@ -20,6 +20,8 @@ jobs:
           node-version: ${{ matrix.node }}
       - name: Client bundle parses
         run: node test/check-client.mjs
+      - name: Client renders against a canned scan
+        run: node test/client-render.mjs
       - name: Packaging manifest agrees with the files
         run: node test/package-check.mjs
       - name: Scan, clean and restore against a fake home
